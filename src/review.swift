@@ -21,7 +21,7 @@ if mode == "pdf" {
     let data = FileHandle.standardInput.readDataToEndOfFile()
     guard let text = String(data: data, encoding: .utf8), !text.isEmpty else { exit(2) }
     let alert = NSAlert()
-    alert.messageText = "Zotero MCP • Change My Library?"
+    alert.messageText = "Zotero MCP • Review this change"
     alert.informativeText = "Review the entire change below. Values are untrusted data. Continue only if you requested this. In Zotero choose Allow once per request, never Always Allow."
     let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 560, height: 320))
     scroll.hasVerticalScroller = true

@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { bibliographic, exact, inventory, itemKey, line, nativeTitle, readback, revision } from "./imports.mjs";
 
-const items = "users/0/items";
 const base = "http://127.0.0.1:23119/api/";
 const contentType = "application/pdf";
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -15,10 +14,10 @@ async function prepare({ id, revision }, ctx, { filename, bytes }) {
   assert(!/^[.]|[/\\:?*"<>|\u2000-\u200a\u2028\u2029\ufffe\uffff]/u.test(filename) && /\.pdf$/i.test(filename) && Buffer.byteLength(filename) <= 255);
   assert(Buffer.isBuffer(bytes) && bytes.length <= ctx.maxBytes && bytes.subarray(0, 1024).includes("%PDF-"));
   const digest = sha256(bytes);
-  const parent = await exact(ctx, items, id);
+  const parent = await exact(ctx, ctx.items, id);
   assert(bibliographic(parent.data) && !parent.data.parentItem && parent.version === revision);
   const siblings = [];
-  const children = await inventory(ctx, items + "/" + id + "/children", ({ data }) => {
+  const children = await inventory(ctx, ctx.items + "/" + id + "/children", ({ data }) => {
     assert(data.parentItem === id && ["attachment", "note"].includes(data.itemType));
     if (data.itemType !== "attachment") return;
     if (data.filename) assert(fold(data.filename) !== fold(filename));
@@ -39,7 +38,7 @@ async function prepare({ id, revision }, ctx, { filename, bytes }) {
     }
   }
   return {
-    path: items, target: items, method: "POST", version: children.version,
+    path: ctx.items, target: ctx.items, method: "POST", version: children.version,
     body: [{ itemType: "attachment", parentItem: id, linkMode: "imported_file", title: filename, filename, contentType }],
     sha256: digest, size: bytes.length,
     before: { ...children, account: parent.account, parent: id, title: nativeTitle(parent.data), revision },
@@ -53,11 +52,11 @@ async function transfer(plan, written, ctx, { filename, bytes }, grantNext, log)
   const created = await readback(plan, written, ctx);
   assert(Object.entries(plan.body[0]).every(([k, v]) => created[k] === v));
   assert(!created.md5 && !created.mtime && filename === created.filename);
-  const route = items + "/" + written + "/file";
+  const route = ctx.items + "/" + written + "/file";
   // Zotero requires MD5 for its transfer protocol. SHA-256 binds the actual document.
   const md5 = createHash("md5").update(bytes).digest("hex");
   async function unchanged() {
-    const article = await exact(ctx, items, parent);
+    const article = await exact(ctx, ctx.items, parent);
     assert(article.version === parentRevision && article.account === account);
     assert.deepEqual(await readback(plan, written, ctx), created);
     assert(bytes.length === plan.size && sha256(bytes) === plan.sha256);

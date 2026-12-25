@@ -159,3 +159,27 @@ test("any bibliographic type can be organized, and a case title repair updates c
     collections: [shelf],
   });
 });
+
+test("a group tag reaches only the selected group, even for an item key shared with another library", async (t) => {
+  const id = "PAPR2345";
+  const db = { group: 123, version: 1, items: [
+    { key: id, itemType: "journalArticle", title: "Study", version: 1, tags: [] },
+  ] };
+  const host = await fixture(t, db, "groups/123");
+  assert.equal((await host.capabilities()).library, "groups/123");
+  const selector = { kind: "records", ids: [id] };
+  await host.call("library_snapshot", { selector, library: "users/0" }, true);
+  const snapshot = await host.call("library_snapshot", { selector }, false);
+  assert.equal(snapshot.records[0].id, id);
+  const action = { kind: "add_tag", id, revision: 1, tag: "Reviewed" };
+  for (const wrongLibrary of [{ type: "user", id: 123 }, { type: "group", id: 456 }]) {
+    await host.save({ ...db, wrongLibrary });
+    await host.preview(action, true);
+    await host.call("library_snapshot", { selector }, true);
+  }
+  await host.save(db);
+  const preview = await host.preview(action);
+  assert.equal(preview.plan.path, "groups/123/items/" + id);
+  assert.equal((await host.apply(preview)).status, "verified");
+  assert.deepEqual((await host.load()).items[0].tags, [{ tag: "Reviewed" }]);
+});

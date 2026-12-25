@@ -1,10 +1,10 @@
-# Find papers in My Library
+# Find papers in the configured library
 
-A server launched with [`--papers`](attachments.md#current-papers) has two read-only search tools. Both read My Library over the [Zotero local API](https://www.zotero.org/support/dev/web_api/v3/local_api) and scan bibliographic items of every type that are not in the trash. A case, statute or email is matched and reported by its native title field. Standalone notes and files are outside this paper search. Supply the same contract, connection and library as in every other call.
+A server launched with [`--papers`](attachments.md#current-papers) has two read-only search tools. Both read the configured library over the [Zotero local API](https://www.zotero.org/support/dev/web_api/v3/local_api) and scan bibliographic items of every type that are not in the trash. A case, statute or email is matched and reported by its native title field. Standalone notes and files are outside this paper search. Supply the same contract, connection and library as in every other call.
 
 ## Search with filters
 
-For example, call `library_search` with these synthetic arguments to find papers tagged Bench that mention salt in a child note and exclude a specific year.
+For example, this `library_search` call finds papers tagged `Bench` that mention `salt` in a child note and are not from `2019`.
 
 ```json
 {
@@ -18,16 +18,16 @@ For example, call `library_search` with these synthetic arguments to find papers
 }
 ```
 
-Use `all` for AND or `any` for OR with 1–32 filters of up to 512 characters each. Negation applies to the individual filter. The MCP evaluates the filters locally, without creating a native saved search. Matching folds Unicode compatibility characters, case and whitespace except for direct collection keys.
+Use `all` for AND or `any` for OR with 1–32 filters of up to 512 characters each. Negation applies to the individual filter. The server evaluates the filters itself and creates no saved search in Zotero. Matching folds Unicode compatibility characters, case and whitespace except for direct collection keys.
 
 | Field | Match |
 | --- | --- |
-| title, abstract, creator | Substring of a title, abstract or individual creator name |
-| year | First four-digit year in the date |
-| doi | Exact DOI after removing common prefixes, including DOI lines in Extra |
-| tag, collection | Exact tag or direct collection key |
-| note | Substring of child note text after stripping markup and decoding common entities |
-| text | Substring of the [existing Zotero index](https://www.zotero.org/support/dev/web_api/v3/fulltext_content) for a stored child PDF |
+| `title`, `abstract`, `creator` | Substring of a title, abstract or individual creator name |
+| `year` | First four-digit year in the date |
+| `doi` | Exact DOI after removing common prefixes, including DOI lines in Extra |
+| `tag`, `collection` | Exact tag or direct collection key |
+| `note` | Substring of child note text after stripping markup and decoding common entities |
+| `text` | Substring of the [existing Zotero index](https://www.zotero.org/support/dev/web_api/v3/fulltext_content) for a stored child PDF |
 
 A result names the paper, its revision and the conditions that matched. Positive note and text hits also identify matching children and revisions in `sources`. Different filters may match different children. An index hit is a lead. Check the original through `library_paper` and `library_pages` before citing a page. No OCR, linked-file reads, index writes or file downloads occur.
 

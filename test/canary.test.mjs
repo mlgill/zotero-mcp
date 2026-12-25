@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { PDFDocument } from "pdf-lib";
-import { checkLibrary } from "../canary.mjs";
+import { checkLibrary } from "../src/canary.mjs";
 
 test("a temporary paper can be removed without touching an existing paper, and a new child stops cleanup", async (t) => {
   const original = [{ itemType: "journalArticle", title: "Keep me", key: "PAPR3456", version: 1 }];

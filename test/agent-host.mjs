@@ -12,7 +12,7 @@ const db = () => JSON.parse(readFileSync(process.env.TEST_LIBRARY));
 const root = process.env.TEST_STORAGE;
 registerHooks({
   load(url, context, nextLoad) {
-    if (url !== new URL("../native.mjs", import.meta.url).href) return nextLoad(url, context);
+    if (url !== new URL("../src/native.mjs", import.meta.url).href) return nextLoad(url, context);
     return { shortCircuit: true, format: "module", source: `
       import { readFileSync } from "node:fs";
       export const desktop = () => "p123";

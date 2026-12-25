@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { registerGate } from "../gate.mjs";
+import { registerGate } from "../src/gate.mjs";
 
 const directory = process.argv[2];
 const paper = join(directory, "paper");

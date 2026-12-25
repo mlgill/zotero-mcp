@@ -29,7 +29,7 @@ export function paperTools({
   children,
 }) {
   const { contract, connection, library } = selection;
-  const prefix = "users/0/";
+  const prefix = scope.library + "/";
   async function batch(path, start, limit, version) {
     const list = await get(
       prefix + path + (path.includes("?") ? "&" : "?") + new URLSearchParams({ start, limit }),
