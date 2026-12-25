@@ -1,6 +1,6 @@
 # Local MCP server for Zotero
 
-Connect an AI research assistant to the Zotero library on your own computer through the Model Context Protocol (MCP). The assistant can list and search your papers, read their metadata, notes, PDF pages and annotations, and propose changes that you approve before anything is written. It returns a complete answer or an error, never a silently shortened list.
+Connect an AI research assistant to the Zotero library on your own computer through the Model Context Protocol (MCP). The assistant can list and search your papers, read their metadata, notes, PDF pages and annotations, and propose changes that you approve before anything is written.
 
 ![A purple owl reading a book](docs/workflow.svg)
 
