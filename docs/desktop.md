@@ -2,11 +2,11 @@
 
 This server requires [Zotero 10 or later](https://www.zotero.org/support/installation) installed and running on the same computer. You also need Node.js 22.18 or later and an MCP host (the assistant app that launches this server). Run Zotero, Node and the host as the same user on the same computer.
 
-From the [source checkout](https://github.com/mlgill/zotero-mcp), run `npm ci --ignore-scripts` in the directory containing `server.mjs` before configuring your host.
+Follow the [installation instructions](../README.md#install) before configuring your host.
 
 ## 1. Turn on the local API
 
-In Zotero, open Settings → Advanced and tick **Allow other applications on this computer to communicate with Zotero**. From then on any program running on this computer can read your library without signing in. Keep it on this machine. Do not forward port 23119 or put a proxy in front of it.
+In Zotero, open Settings → Advanced and tick **Allow other applications on this computer to communicate with Zotero**. Zotero serves its [local API](https://www.zotero.org/support/dev/web_api/v3/local_api) on localhost port 23119. Any local program can read your library without signing in. Keep this port local because forwarding it could give other computers the same access. Writes require separate authorization from Zotero.
 
 Check that Zotero answers.
 
@@ -18,7 +18,18 @@ The headers should include `Zotero-API-Version: 3` and a `Zotero-Server-ID`. Cop
 
 ## 2. Add the server to your MCP host
 
-Configure the host to launch the server as a subprocess over [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Hosts keep this setting in different places, but the launch looks like this. Replace the path and the ID.
+Configure the host to launch the server as a subprocess over [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Replace `SERVERID` with the ID from step 1.
+
+**Installed package** (once published):
+
+```json
+{
+  "command": "zotero-mcp",
+  "args": ["--local-read", "SERVERID"]
+}
+```
+
+**Source checkout** (replace the path with your own):
 
 ```json
 {
@@ -27,9 +38,11 @@ Configure the host to launch the server as a subprocess over [MCP stdio](https:/
 }
 ```
 
+The examples below and in the [write guide](gate.md) use the source checkout. For the installed package, use `zotero-mcp` instead of `node` and omit the path to `server.mjs`. Keep the arguments starting with `--local-read`.
+
 ### Choose a library
 
-The server opens your personal library (My Library, `users/0`) by default. For a group already in Zotero, add `"--library", "groups/123"` immediately after the server ID, before any other options. Replace `123` with the group's numeric `id` field from the group URL or the local [groups endpoint](http://127.0.0.1:23119/api/users/0/groups), not Zotero's internal database ID.
+The server opens your personal library (My Library, `users/0`) by default. For a group already in Zotero, add `"--library", "groups/123"` immediately after the server ID, before any other options. Replace `123` with the group's numeric ID, shown in its zotero.org URL or as `id` in the local [groups endpoint](http://127.0.0.1:23119/api/users/0/groups), not Zotero's internal database ID.
 
 Each launch connects to one library. Pass the library returned by `library_capabilities` in each request. Changes to group items reach other members when Zotero syncs. Zotero enforces your editing and file permissions only when a change is sent, after you have approved it, and the server does not check them first. A change Zotero rejects at that point leaves the [journal blocked](gate.md#interrupted-work), so propose changes only in groups you can edit.
 

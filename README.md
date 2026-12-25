@@ -4,18 +4,33 @@ Connect an AI research assistant to the Zotero library on your own computer thro
 
 ![A purple owl reading a book](docs/workflow.svg)
 
-[Connect Zotero](docs/desktop.md) · [Try it offline](#try-it-offline) · [Contract v1](docs/contract.md)
+[Install](#install) · [Connect Zotero](docs/desktop.md) · [What you can do](#what-you-can-do)
 
-## Try it offline
+## Install
 
-The server runs from a [source checkout](https://github.com/mlgill/zotero-mcp) with **Node.js 22.18 or later** and Poppler (`pdfinfo` and `pdftotext`). After `npm ci` installs the locked packages, the test suite runs offline using synthetic responses and a real MCP client over stdio.
+Use Node.js 22.18 or later. Requires Zotero installed and running on the same computer as the MCP server.
+
+### npm package (pending publication)
+
+Once the package is published, install it with:
 
 ```sh
-npm ci --ignore-scripts
-npm test
+npm install --global @mlgill/zotero-mcp
 ```
 
-The tests run without a Zotero account or desktop app. Look for the case that returns records in order and rejects partial or switched libraries, and the case where a write may have succeeded but its reply was lost.
+[Connect Zotero](docs/desktop.md) and set your assistant’s launch command to `zotero-mcp`.
+
+### From source
+
+To use the server now or work on it locally:
+
+```sh
+git clone https://github.com/mlgill/zotero-mcp.git
+cd zotero-mcp
+npm ci --ignore-scripts
+```
+
+[Connect Zotero](docs/desktop.md) using `node` and the absolute path to `server.mjs`. To run the offline tests, install Poppler (`pdfinfo` and `pdftotext`) and run `npm test`. The tests use synthetic data and a real MCP client over stdio.
 
 ## What you can do
 
@@ -30,19 +45,19 @@ The tests run without a Zotero account or desktop app. Look for the case that re
 
 The [basic setup](docs/desktop.md) enables the first row (metadata only). Add `--papers` with your PDF folder in that guide to browse, search and read papers, or follow [Preview and apply](docs/gate.md) to check for duplicates and propose changes.
 
-Enabling Zotero's local API lets any program on this computer read your library, so keep it local and never forward port 23119. Tool results go to the assistant you connect, including any remote model service it uses.
+Zotero’s [local API](https://www.zotero.org/support/dev/web_api/v3/local_api) accepts reads without authentication. Forwarding Zotero’s port 23119 could expose your library to other computers. Tool results go to the assistant you connect, including any remote model service it uses.
 
 ## Limitations
 
 Library reads and writes go through Zotero's local API, with direct reads of stored PDF files only when enabled. The server does not open Zotero's SQLite database, use the zotero.org web API, or see what is selected in the Zotero window. No MCP tool deletes items, tags or collections. The assistant handles screening, ranking and synthesis.
 
-Requires Zotero installed and running on the same computer as the MCP server. Use Zotero 10 or later. The server connects to your personal library by default. Choose a group with [the library setting](docs/desktop.md#choose-a-library).
+Use Zotero 10 or later. The server connects to your personal library by default. Choose a group with [the library setting](docs/desktop.md#choose-a-library).
 
 Desktop use has been tested only on macOS with a personal library. Group access has been tested only with simulated responses. Reading stored PDFs is implemented for macOS and Linux. Terminal approval requires `/dev/tty` and `/usr/bin/python3`. Dialog approval, PDF uploads and the optional [foreground writer](docs/gate.md#foreground-host-modules) run only on macOS (macOS 14 or later for dialogs).
 
 ## Zotero’s own MCP server
 
-Zotero has [proposed a native MCP server](https://github.com/zotero/zotero/pull/6111). This independent bridge works through the existing local API and needs no native MCP support in Zotero.
+Zotero has [proposed a native MCP server](https://github.com/zotero/zotero/pull/6111) that is not yet available in a production release. This implementation bridges that gap and will continue to be maintained while it provides features the native implementation lacks.
 
 ## License and attribution
 
