@@ -35,10 +35,10 @@ Add `--agent-writes JOURNAL` after `--papers` in the [current papers launch](doc
 }
 ```
 
-Before each preview and at every step of an apply, the server checks that the program answering on Zotero's port is the signed Zotero app with one open canonical database and one profile open, and that it is the same process the preview saw. An optional external launcher can add stricter checks before loading the server, though none is included or required. Try changes on a spare Zotero profile before relying on them.
+Before each preview and at every step of an apply, the server checks that the program answering on Zotero's port is the signed Zotero app with one open canonical database and one profile open, and that it is the same process the preview saw. Try changes on a spare Zotero profile before relying on them.
 
 - macOS 14 or later with Swift and Poppler.
-- The signed Zotero app at `/Applications/Zotero.app` or `~/Applications/Zotero.app`, running one open `zotero.sqlite` database and one profile from `~/Library/Application Support/Zotero/Profiles`. The app, database and storage paths must be real paths without symbolic links; a profile kept elsewhere is refused.
+- The signed Zotero app at `/Applications/Zotero.app` or `~/Applications/Zotero.app`, running one open `zotero.sqlite` database and one profile from `~/Library/Application Support/Zotero/Profiles`. The app, database and storage paths must be real paths without symbolic links. A profile kept elsewhere is refused.
 - To attach a PDF, automatic sync must be turned off in Zotero's settings, and the profile's `prefs.js` must be a real path without symbolic links. The three upload steps must find the new attachment unchanged between them, and a sync in the middle would strand it without its file. Every other change is one versioned request, as in terminal mode, and works with sync on or off.
 
 1. The agent calls `library_preview` with contract 1, the connection, `users/0` and one action from [imports](imports.md) or [organization](organization.md). An edit needs the paper's key and current revision. The preview is valid for ten minutes unless the agent supplies an earlier UTC expiry. For a new article the server checks the whole library for duplicates itself. `library_inventory` shows the same matches without proposing anything.
@@ -49,7 +49,7 @@ Before each preview and at every step of an apply, the server checks that the pr
 
 A restart loses previews. If the process exits or a request fails partway through a PDF upload, an attachment item without its file can remain. The server never overwrites or deletes it. Follow [interrupted work](#interrupted-work) and do not retry automatically. Zotero may keep an unused single-use key if you cancel after allowing. The server never saves or reuses one.
 
-A client named `literature-scout` is not offered the change tools. This keeps that read-only client compatible. It is not a security control, because every other session still needs your approval for each change.
+With `--agent-writes`, the server does not offer the change tools when the client name is missing or is `literature-scout` or `foreground`. Client names cannot authorize anything, because every other session still needs your approval for each change.
 
 ## Separate terminal mode
 
@@ -84,14 +84,16 @@ The marker is the only record that an outcome is unknown. Resolve the outcome be
 
 The assistant has no tool for clearing the marker. If the change did not happen and you still want it, ask for it again as a new preview once the marker is archived.
 
-## Using the foreground host
+## Foreground host modules
 
-An optional external installation—not included in this checkout or required for normal use—provides the managed `foreground.cjs` launcher. Its `preflight`, `edit` and `check` actions are implemented in [`foreground.mjs`](foreground.mjs), which this checkout does not expose as a command. All three need a terminal, the signed app in `/Applications` or `~/Applications`, one profile from `~/Library/Application Support/Zotero/Profiles`, the default `~/Zotero/zotero.sqlite` database and automatic sync off.
+Normal MCP use does not require this host. [`foreground.mjs`](foreground.mjs) exports `foreground({connection,journal,reader,action})` for an embedding host that supplies an installed reader and a controlling terminal. It has no standalone command.
 
-`preflight` requests no authorization and changes nothing. Beyond those desktop checks it looks for `/usr/bin/python3`, Poppler's `pdfinfo` and `pdftotext` in `/opt/homebrew/bin` or `/usr/local/bin`, and an installed reader that answers for the same server ID. `check` runs the same checks before it starts.
+All three actions require a controlling terminal, the signed Zotero app in `/Applications` or `~/Applications`, one profile from `~/Library/Application Support/Zotero/Profiles`, the default `~/Zotero/zotero.sqlite` database and automatic sync turned off.
 
-Run `foreground.cjs edit` in a terminal for one article import, field repair, tag, child note, collection or membership change. The menu looks up the current revision by key and shows the escaped title. Review the change and press `y`, then choose **Allow** once and type the dialog digits in the terminal. The preview and apply steps above still bind the exact action, revision and expiry.
+- `preflight` requests no authorization and changes nothing. Beyond those desktop and sync checks, it checks for `/usr/bin/python3`, Poppler's `pdfinfo` and `pdftotext` in `/opt/homebrew/bin` or `/usr/local/bin`, and the supplied reader answering for the same server ID.
+- `edit` presents a terminal menu for one article import, field repair, tag, child note, collection or membership change. It looks up the current revision by key and shows the escaped title. Review the change and press `y`, then choose **Allow** once and type the dialog digits in the terminal. The preview and apply steps above still bind the exact action, revision and expiry.
+- `check` runs the preflight checks and then calls `checkLibrary` from [`canary.mjs`](canary.mjs) as a live self-test. Leave Zotero idle with automatic sync off and no other authorization requests in the past minute, then type `check` to begin. It creates a collection and an article, edits the article, adds a tag, a collection membership, a note and a generated PDF, reads the PDF back by hash and page text, then removes those test items and the collection. Seven named **Allow** prompts cover the steps. Because Zotero allows five prompts a minute, the self-test asks you to wait before the last two. Choose **Deny** to stop.
 
-`foreground.cjs check` is a self-test. Turn automatic sync off, leave Zotero idle and start with no other authorization requests in the past minute. Type `check` to begin. It creates a collection and an article, edits the article, adds a tag, a collection membership, a note and a generated PDF, reads the PDF back by hash and page text, then removes those items and the collection. Seven named **Allow** prompts cover the steps. Zotero allows five prompts a minute, so the test asks you to wait before the last two. Choose **Deny** to stop.
+The self-test uses no caller-supplied keys or files and never deletes anything that was in the library when it started. If it fails partway, test objects can remain. Stop, find the items named “Zotero MCP test”, and resolve the journal marker as described under [interrupted work](#interrupted-work) before running it again. After cleanup, it checks that no item carries the test tag and that the uploaded file is gone from the storage folder. It cannot erase copies in external backups.
 
-The self-test uses no caller-supplied keys or files and never deletes anything that was in the library when it started. If it fails partway, test objects can remain. Stop, find the items named “Zotero MCP test”, and resolve the journal marker as described under [interrupted work](#interrupted-work) before running it again. After cleanup it checks that no item carries the test tag and that the uploaded file is gone from the storage folder. It cannot erase copies in external backups.
+For automated testing without a live Zotero library, [`test/canary.test.mjs`](test/canary.test.mjs) exercises `checkLibrary` with simulated fixtures using `npm test`.

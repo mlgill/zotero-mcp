@@ -1,6 +1,6 @@
 # Library snapshot contract v1
 
-Zotero MCP stdio tools return a single content[0].text JSON string on success, isError:true on any failure. library_capabilities({}) responds exactly
+Zotero MCP stdio tools return a single content[0].text JSON string on success, isError:true on any failure. In a read-only session, library_capabilities({}) responds exactly
 
 ```json
 {
@@ -13,7 +13,9 @@ Zotero MCP stdio tools return a single content[0].text JSON string on success, i
 }
 ```
 
-library_snapshot({contract:1,connection:"SERVERID",library:"users/0",selector}) where selector is exactly {kind:"records",ids:["ABCD2345"]} unique 1..50 OR {kind:"collection",id:"ABCD2345"} direct top level membership OR {kind:"search",query:"text"} titleCreatorYear. Search not a brief selector. Keys /^[A-Z0-9]{8}$/; connection nonempty ASCII alnum hyphen underscore 1..128. Responds exactly
+In the server, `writes` is `true` when write tools are enabled.
+
+library_snapshot({contract:1,connection:"SERVERID",library:"users/0",selector}) where selector is exactly {kind:"records",ids:["ABCD2345"]} unique 1..50 OR {kind:"collection",id:"ABCD2345"} direct top level membership OR {kind:"search",query:"text"} titleCreatorYear. Do not use a search query to select a fixed set of items for a summary or report. Keys match /^[A-Z0-9]{8}$/, and connection is a nonempty ASCII alphanumeric, hyphen or underscore string of 1..128 characters. Responds exactly
 
 ```json
 {
@@ -29,7 +31,7 @@ library_snapshot({contract:1,connection:"SERVERID",library:"users/0",selector}) 
 }
 ```
 
-Nonnegative safe integer versions. Title required nonempty string. DOI null or nonempty string. Max 50. Empty collection valid. No filename/login. Host must bind request provider/connection/library/selector independently before capture, never derive from result. No search as holdings. Failure isError:true with text JSON {error:"reason"}.
+Nonnegative safe integer versions. Title required nonempty string. DOI null or nonempty string. Max 50. Empty collection valid. Responses omit filenames and login names. The host must bind the requested provider, connection, library and selector independently before taking the snapshot, never deriving them from the result. Do not treat a search result as the complete contents of the library. Failure isError:true with text JSON {error:"reason"}.
 
 The connection is the operator-pinned local server ID. The personal library alias is meaningful only in that namespace. Item identity is (provider, connection, library, id). Revisions describe observations within that namespace only. Input protocol and schema errors also stop the caller. Require a matching capability response before use and reject unknown contract versions.
 
