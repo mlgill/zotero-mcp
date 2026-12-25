@@ -40,8 +40,6 @@ The server talks only through Zotero's local API. It does not open Zotero's data
 
 ## License and attribution
 
-This repository is private.
-
 The original code, documentation and artwork (`docs/workflow.svg`) in `@mlgill/zotero-mcp` are source-available under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](LICENSE) ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)). Sharing requires attribution, noncommercial use and share-alike for adaptations. The noncommercial restriction rules out [OSI open source](https://opensource.org/osd).
 
 [Third-party materials](THIRD_PARTY.md) retain their own terms. The project license does not cover third-party code or documentation, trademarks, or library or research content. See the [API design references](api.md). This project is independent of the Zotero team.
