@@ -1,6 +1,6 @@
 # Tags, notes and collection membership
 
-Each change is one action, previewed and approved on its own as described in [gate.md](gate.md). Actions on a paper need its current item key and revision. The revision changes with every successful edit, so read it again before the next one. These actions work on any top-level bibliographic item in My Library (not standalone notes, files or annotations). There are no batch actions and no saved searches, and nothing deletes a tag, collection or item.
+Each change is one action, previewed and approved on its own as described in [gate.md](gate.md). Actions on a paper need its current item key and revision. The revision changes with every successful edit, so read it again before the next one. These actions work on any top-level bibliographic item in the configured library (not standalone notes, files or annotations). There are no batch actions and no saved searches, and nothing deletes a tag, collection or item.
 
 ```json
 {"kind":"create_collection","name":"Review"}

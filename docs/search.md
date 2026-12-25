@@ -1,6 +1,6 @@
-# Find papers in My Library
+# Find papers in the configured library
 
-A server launched with [`--papers`](attachments.md#current-papers) has two read-only search tools. Both read My Library over the [Zotero local API](https://www.zotero.org/support/dev/web_api/v3/local_api) and scan bibliographic items of every type that are not in the trash. A case, statute or email is matched and reported by its native title field. Standalone notes and files are outside this paper search. Supply the same contract, connection and library as in every other call.
+A server launched with [`--papers`](attachments.md#current-papers) has two read-only search tools. Both read the configured library over the [Zotero local API](https://www.zotero.org/support/dev/web_api/v3/local_api) and scan bibliographic items of every type that are not in the trash. A case, statute or email is matched and reported by its native title field. Standalone notes and files are outside this paper search. Supply the same contract, connection and library as in every other call.
 
 ## Search with filters
 

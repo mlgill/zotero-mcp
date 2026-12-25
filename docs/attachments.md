@@ -32,6 +32,8 @@ With only the arguments above, two tools identify a stored PDF without reading i
 
 ## Exact selection for a trusted local consumer
 
+For a group, include the matching `"library": "groups/123"` alongside `records` in the selection file.
+
 To restrict a session to a fixed list of PDFs, append `--selection FILE SHA256` to the storage folder and size arguments. `FILE` is the full path of a JSON file that you own, readable only by you (mode 0600), outside the storage folder. `SHA256` is the hash of that file's exact bytes. The file contains one JSON object with a `records` array. Each entry specifies parent, parentRevision, attachment, attachmentRevision, filename (a basename), bytes and sha256. Use one unique attachment key per entry and at most 256 entries. An invalid selection stops startup.
 
 The session can list children for the selected papers, including non-PDF siblings, but can fingerprint only the listed PDFs, and only while their bytes match. After an edit, write a new selection. No page text, file path or bytes go back to the assistant through these tools.
@@ -48,7 +50,7 @@ Add `--papers` after the storage folder and size, as in `--pdf-root DIR 53687091
    bibliographic fields, tags, memberships, child notes and file choices.
    Choose a stored PDF by title and filename, then supply its attachment key
    and attachmentRevision with use local-evidence. Keep the same contract,
-   connection and personal library on every call.
+   connection and configured library on every call.
 3. library_pages reads one physical page starting at 1 and reports pageCount.
    Pass its handle when continuing. library_marks reports the entire file's
    native annotations and embedded highlights separately. Native positions

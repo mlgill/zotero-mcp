@@ -1,6 +1,6 @@
 # Library snapshot contract v1
 
-Zotero MCP stdio tools return a single content[0].text JSON string on success, isError:true on any failure. In a read-only session, library_capabilities({}) responds exactly
+Zotero MCP stdio tools return a single content[0].text JSON string on success, isError:true on any failure. In a read-only session, library_capabilities({}) reports the configured library. The default response is
 
 ```json
 {
@@ -33,7 +33,7 @@ library_snapshot({contract:1,connection:"SERVERID",library:"users/0",selector}) 
 
 Nonnegative safe integer versions. Title required nonempty string. DOI null or nonempty string. Max 50. Empty collection valid. Responses omit filenames and login names. The host must bind the requested provider, connection, library and selector independently before taking the snapshot, never deriving them from the result. Do not treat a search result as the complete contents of the library. Failure isError:true with text JSON {error:"reason"}.
 
-The connection is the operator-pinned local server ID. The personal library alias is meaningful only in that namespace. Item identity is (provider, connection, library, id). Revisions describe observations within that namespace only. Input protocol and schema errors also stop the caller. Require a matching capability response before use and reject unknown contract versions.
+The connection is the operator-pinned local server ID. The library is `users/0` or `groups/<numeric group ID>`. Use the same value in every call. The example uses the default. Item identity is (provider, connection, library, id). Revisions describe observations within that namespace only. Input protocol and schema errors also stop the caller. Require a matching capability response before use and reject unknown contract versions.
 
 Both reads must agree on the library revision and projected rows. Exact keys follow input order. Collection and search results use ascending item key. Coverage means the complete direct nontrashed top-level result for that selector, never complete holdings. There is no recursive expansion or silent sampling. Non-bibliographic entries, missing titles, mismatched counts or identities, over 50 results or over 4 MiB per data response fail the operation. Search is title/creator/year only. Narrow broad requests explicitly. Do not reinterpret a search as a list.
 
