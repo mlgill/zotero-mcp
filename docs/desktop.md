@@ -20,7 +20,7 @@ The headers should include `Zotero-API-Version: 3` and a `Zotero-Server-ID`. Cop
 
 Configure the host to launch the server as a subprocess over [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Replace `SERVERID` with the ID from step 1.
 
-**Installed package** (once published):
+**Installed package**:
 
 ```json
 {

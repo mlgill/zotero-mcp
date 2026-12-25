@@ -10,9 +10,7 @@ Connect an AI research assistant to the Zotero library on your own computer thro
 
 Use Node.js 22.18 or later. Requires Zotero installed and running on the same computer as the MCP server.
 
-### npm package (pending publication)
-
-Once the package is published, install it with:
+### npm package
 
 ```sh
 npm install --global @mlgill/zotero-mcp
@@ -22,7 +20,7 @@ npm install --global @mlgill/zotero-mcp
 
 ### From source
 
-To use the server now or work on it locally:
+For local development:
 
 ```sh
 git clone https://github.com/mlgill/zotero-mcp.git
