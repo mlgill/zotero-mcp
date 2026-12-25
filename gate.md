@@ -1,6 +1,6 @@
 # Preview and apply changes
 
-The assistant cannot write to Zotero on its own. It calls `library_preview` to prepare one change, then `library_apply`, which waits for you to approve that exact change at the computer. Zotero then shows its own permission dialog. After the write, the server reads the result back from Zotero and reports `verified` only if it matches what you approved.
+The assistant cannot write to Zotero on its own. It calls `library_preview` to prepare one change, then `library_apply`, which waits for you to approve that exact change at the computer. The server then requests one-time permission from Zotero. After the write, the server reads the result back from Zotero and reports `verified` only if it matches what you approved.
 
 [Article edits](imports.md) and [organization](organization.md) list the available changes. No tool deletes items, tags or collections, and no tool sends an arbitrary request to Zotero.
 
@@ -49,7 +49,7 @@ Before each preview and at every step of an apply, the server checks that the pr
 
 A restart loses previews. If the process exits or a request fails partway through a PDF upload, an attachment item without its file can remain. The server never overwrites or deletes it. Follow [interrupted work](#interrupted-work) and do not retry automatically. Zotero may keep an unused single-use key if you cancel after allowing. The server never saves or reuses one.
 
-With `--agent-writes`, the server does not offer the change tools when the client name is missing or is `literature-scout` or `foreground`. Client names cannot authorize anything, because every other session still needs your approval for each change.
+**Missing change tools?** Check the journal folder and its permissions. With `--agent-writes`, the server also omits the change tools when the client name is missing or is `literature-scout` or `foreground`. Client names cannot authorize anything, because every other session still needs your approval for each change.
 
 ## Separate terminal mode
 
@@ -77,7 +77,7 @@ A crash, a lost reply, a version conflict during the write, a partial result or 
 
 The marker is the only record that an outcome is unknown. Resolve the outcome before you touch it.
 
-1. Stop every writer that uses this journal folder. Close each MCP host session and foreground command started with it, and leave them stopped until the last step.
+1. Stop every writer that uses this journal folder. Close each MCP host session and any host running the foreground writer with it, and leave them stopped until the last step.
 2. Establish what happened from Zotero itself, not from the assistant's account of it. The `.pending` file names the operation, path and version. Inspect that exact paper, new child item or new collection in Zotero. For a PDF, check that the attachment exists and that its file opens. After an accidental Always Allow or a permission request with an unknown outcome, first review Settings → Advanced → Clear Write Authorizations.
 3. Settle the outcome yourself as applied, not applied or partly applied. Finish or undo a partial result by hand in Zotero. Do not send the same change again to find out.
 4. Only then move the `.pending` file to an archive folder outside the journal. Do not delete it, and do not move it while the outcome is still uncertain. Keep the `.verified` files, because they stop an identical change from being repeated.

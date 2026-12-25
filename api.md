@@ -1,6 +1,6 @@
 # Desktop API design notes
 
-Metadata is the base mode. Separate opt-ins enable local PDF checks or reviewed changes. In current paper mode, `library_pages` and `library_marks` read native annotations and embedded PDF marks. Editing annotations remains outside the tool set. See the [setup guide](docs/desktop.md) for the supported path.
+Metadata is the base mode. Separate opt-ins enable local PDF checks or reviewed changes. In current paper mode, `library_pages` returns page text with annotations and highlights. `library_marks` lists native annotations and embedded PDF marks across the document. Editing annotations remains outside the tool set. See the [setup guide](docs/desktop.md) for the supported path.
 
 ## Desktop boundary
 

@@ -4,18 +4,18 @@ Connect an AI research assistant to the Zotero library on your own computer thro
 
 ![A purple owl reading a book](docs/workflow.svg)
 
-[Try it offline](#try-it-offline) · [Connect Zotero](docs/desktop.md) · [Contract v1](contract.md) · [Contribute](CONTRIBUTING.md)
+[Connect Zotero](docs/desktop.md) · [Try it offline](#try-it-offline) · [Contract v1](contract.md) · [Contribute](CONTRIBUTING.md)
 
 ## Try it offline
 
-From a checkout with **Node.js 22.18 or later** and Poppler (`pdfinfo` and `pdftotext`), run these commands. Installation downloads the locked npm packages. Tests use synthetic responses and a real MCP client over standard input and output.
+The server runs from a [source checkout](https://github.com/mlgill/zotero-mcp). With **Node.js 22.18 or later** and Poppler (`pdfinfo` and `pdftotext`), run these commands. Installation downloads the locked npm packages. Tests use synthetic responses and a real MCP client over standard input and output.
 
 ```sh
 npm ci --ignore-scripts
 npm test
 ```
 
-No account or running desktop app is needed. Look for the case that returns records in order and rejects partial or switched libraries. The suite also checks what happens when a write may have succeeded but its reply was lost.
+The tests run without a Zotero account or desktop app. Look for the case that returns records in order and rejects partial or switched libraries, and the case where a write may have succeeded but its reply was lost.
 
 ## What you can do
 
@@ -28,15 +28,15 @@ No account or running desktop app is needed. Look for the case that returns reco
 | Check for duplicate articles | [Library inventory](imports.md) | Title, DOI and URL matches for a paper you are about to add, checked against the whole library. |
 | Make a change | [Preview and apply](gate.md) | Add a journal article or preprint. On any existing top-level bibliographic item, correct supported fields, add a tag or child note, and add it to or remove it from a collection. Create a collection. With macOS dialog approval, attach a PDF you pick. You approve each change, and the server reads it back from Zotero to confirm it. |
 
-Each row is switched on by a launch option in [Connect Zotero](docs/desktop.md), which covers desktop setup with a worked request. The plain launch gives the first row only.
+The [basic setup](docs/desktop.md) enables the first row (metadata only). Add `--papers` with your PDF folder in that guide to browse, search and read papers, or follow [Preview and apply](gate.md) to check for duplicates and propose changes.
 
 Turning on Zotero's local API lets any program on your computer read your library, so keep it on this machine and never forward its port. Tool results go to the assistant you connect. If that assistant runs on a remote service, the papers and notes it reads leave your computer, so connect only one you would trust with them.
 
 ## Where it fits
 
-The server talks only through Zotero's local API. It does not open Zotero's database file, use the zotero.org web API, or see what is selected in the Zotero window. No MCP tool deletes items, tags or collections. The only deletion code is a separate self-test module (`canary.mjs`) that removes only the temporary records it created. Screening, ranking and synthesis are left to the assistant.
+The server talks only through Zotero's local API. It does not open Zotero's database file, use the zotero.org web API, or see what is selected in the Zotero window. No MCP tool deletes items, tags or collections. The assistant handles screening, ranking and synthesis.
 
-**Limitations.** Requires Zotero installed and running on the same computer as the MCP server. Desktop use tested only on Mac. My Library only. Every write needs your approval at the computer. Dialog approval, attaching a PDF and the foreground writer require macOS.
+**Limitations.** Requires Zotero installed and running on the same computer as the MCP server. Use Zotero 10 or later. Desktop use tested only on Mac. My Library only. Every write needs your approval at the computer. Dialog approval, attaching a PDF and the [foreground writer](gate.md#foreground-host-modules) require macOS.
 
 ## License and attribution
 

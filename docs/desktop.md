@@ -1,6 +1,8 @@
 # Connect Zotero Desktop
 
-This server works only with [Zotero 10 or later](https://www.zotero.org/support/installation) installed and running locally; desktop use has been tested only on Mac. You also need Node.js 22.18 or later and an MCP host, which is the assistant application that will launch this server. Run Zotero, Node and the host as the same user on the same computer. The server reads My Library in the Zotero that is running, whether or not it syncs. Group libraries are not available.
+This server requires [Zotero 10 or later](https://www.zotero.org/support/installation) installed and running on the same computer. Desktop use has been tested only on Mac. You also need Node.js 22.18 or later and an MCP host (the assistant app that launches this server). Run Zotero, Node and the host as the same user on the same computer. The server reads My Library from the running Zotero app, whether or not it syncs. Group libraries are not available.
+
+From the [source checkout](https://github.com/mlgill/zotero-mcp), run `npm ci --ignore-scripts` in the directory containing `server.mjs` before configuring your host.
 
 ## 1. Turn on the local API
 
@@ -12,7 +14,7 @@ Check that Zotero answers.
 curl --noproxy '*' -sS -D - -o /dev/null http://127.0.0.1:23119/api/
 ```
 
-The headers should include `Zotero-API-Version: 3` and a `Zotero-Server-ID`. Copy the ID for the next step. It names this Zotero database, and the server refuses every request if it finds a different one on the port. It prevents mix-ups between profiles. It is not a password. A 403 means the setting above is off. A missing ID means Zotero is too old.
+The headers should include `Zotero-API-Version: 3` and a `Zotero-Server-ID`. Copy the ID for the next step. It identifies this Zotero database so the server can reject requests if a different profile answers on the port, though it is not a password. A `403` means the setting above is off. A missing ID means Zotero is too old.
 
 ## 2. Add the server to your MCP host
 
@@ -37,26 +39,28 @@ This launch offers metadata only, through `library_capabilities` and `library_sn
 }
 ```
 
-The storage folder is `storage` inside your Zotero data directory, `~/Zotero` by default. Write the path out in full. 536870912 bytes (512 MiB) is the largest limit accepted. Reading PDF text needs Poppler. See [stored PDFs](../attachments.md) for where the folder may live and what each tool returns.
+The storage folder is `storage` inside your Zotero data directory (`~/Zotero` by default). Write the full real path with no symlinks. The maximum PDF size limit is `536870912` bytes (512 MiB), and reading PDF text needs Poppler (`pdfinfo` and `pdftotext`). See [stored PDFs](../attachments.md) for path rules and what each tool returns.
 
 The host starts the server and talks to it. If you run the command yourself, it only waits for protocol input.
 
 ## 3. Try a request
 
-Ask the assistant to call `library_capabilities` with `{}`. It should report contract 1, provider `zotero`, your server ID, library `users/0` (My Library) and `writes: false`. Then call `library_snapshot` for one or two papers by their eight-character item keys. These arguments are **synthetic**. Replace the ID and keys with your own.
+Ask your assistant to call `library_capabilities` with `{}` to verify the connection. It should report contract `1`, provider `zotero`, your server ID, library `users/0` (My Library) and `writes: false`. Then run your first paper lookup with `library_snapshot` using a word from a title in your library (replace `SERVERID` and `"optics"`):
 
 ```json
 {
   "contract": 1,
   "connection": "SERVERID",
   "library": "users/0",
-  "selector": {"kind": "records", "ids": ["PAPR2345", "PAPR2346"]}
+  "selector": {"kind": "search", "query": "optics"}
 }
 ```
 
-Expect two records in that order. For a collection, replace the selector with `{"kind":"collection","id":"CLST2345"}`. Only papers directly in that collection count, not those in its subcollections. For a quick title, creator and year search use `{"kind":"search","query":"optics"}`. The server cannot see what is selected in the Zotero window, so give it keys or a collection.
+Each match returns an eight-character item key (`id`). If you enabled `--papers`, follow up by asking: “Find the paper we just looked up and show me the text on the first page of its PDF.”
 
-A snapshot fails instead of returning part of an answer. More than 50 matches, a standalone note or file among them, or an edit in Zotero during the read each return an error. In `--papers` mode, `library_browse` and `library_search` page through larger results and return the keys you need.
+To fetch specific papers in `library_snapshot`, replace `selector` with `{"kind":"records","ids":["PAPR2345","PAPR2346"]}` using keys from your results. For a collection, use `{"kind":"collection","id":"CLST2345"}` (direct items only, not subcollections). The server cannot see which rows are selected in the Zotero window.
+
+A snapshot fails instead of returning a partial answer. More than 50 matches, a standalone note or file among them, or an edit in Zotero during the read each return an error. In `--papers` mode, `library_browse` and `library_search` page through larger results and return the keys you need.
 
 Each tool returns one JSON text result, or `isError: true` with a short reason. [Contract v1](../contract.md) defines the exact keys, limits and error names.
 
@@ -66,6 +70,6 @@ Each tool returns one JSON text result, or `isError: true` with a short reason. 
 - [Read PDFs and annotations](../attachments.md#current-papers) page by page.
 - [Make changes](../gate.md). See [article edits](../imports.md) and [organization](../organization.md) for what can be changed. Both [macOS dialog approval](../gate.md#macos-dialog-approval) and [separate terminal mode](../gate.md#separate-terminal-mode) launch from this checkout.
 
-Every change is previewed, approved by you and confirmed in Zotero's own permission dialog. Choose **Allow** there, never **Always Allow**. Always Allow creates a standing key that can write to every editable library. The server refuses to use one and stops. In a synced library, an approved change syncs like any other edit.
+Review the proposed change before approving it. When Zotero asks for permission, choose **Allow**, never **Always Allow**. Always Allow creates a standing key that can write to every editable library. The server refuses to use one and stops. In a synced library, an approved change syncs like any other edit.
 
 This server uses only the [local API](https://www.zotero.org/support/dev/web_api/v3/local_api). It never contacts the zotero.org [web API](https://www.zotero.org/support/dev/web_api/v3/basics), and the item versions it reports are local ones. To disconnect, remove the server from your host and untick the Zotero setting.
