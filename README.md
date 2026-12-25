@@ -38,7 +38,7 @@ The server talks only through Zotero's local API. It does not open Zotero's data
 
 Requires Zotero installed and running on the same computer as the MCP server. Use Zotero 10 or later. The server connects to your personal library by default. Choose a group with [the library setting](docs/desktop.md#choose-a-library).
 
-Desktop use has been tested only on Mac with a personal library. Group access has been tested with simulated responses. Dialog approval, PDF uploads and the optional [foreground writer](docs/gate.md#foreground-host-modules) use macOS components.
+Desktop use has been tested only on macOS with a personal library. Group access has been tested only with simulated responses. Reading stored PDFs is implemented for macOS and Linux. Dialog approval, PDF uploads and the optional [foreground writer](docs/gate.md#foreground-host-modules) run only on macOS.
 
 ## Zotero’s own MCP server
 

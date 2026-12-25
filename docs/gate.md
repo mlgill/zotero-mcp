@@ -22,7 +22,7 @@ Pass its full path, with no symbolic links. The folder must belong to you and be
 
 Review each change in a separate window. Ask your assistant for one concrete change, such as adding a named tag to a paper.
 
-Add `--agent-writes JOURNAL` after `--papers` in the [current papers launch](desktop.md#2-add-the-server-to-your-mcp-host).
+Add `--agent-writes JOURNAL` after `--papers` in the [current papers launch](desktop.md#read-papers).
 
 ```json
 {
@@ -35,31 +35,31 @@ Add `--agent-writes JOURNAL` after `--papers` in the [current papers launch](des
 }
 ```
 
-Before each preview and at every step of an apply, the server checks that the program answering on Zotero's port is the signed Zotero app with one open canonical database and one profile open, and that it is the same process the preview saw. Try changes on a spare Zotero profile before relying on them.
+Before each preview and at every step of an apply, the server checks that the program answering on Zotero's port is the signed Zotero app with one open canonical database and one profile open, and that it is the same process the preview saw. Dialog approval requires the following.
 
-- macOS 14 or later with Swift and Poppler.
+- macOS 14 or later, Poppler, and Swift at `/usr/bin/swift` (from Xcode or its Command Line Tools).
 - The signed Zotero app at `/Applications/Zotero.app` or `~/Applications/Zotero.app`, running one open `zotero.sqlite` database and one profile from `~/Library/Application Support/Zotero/Profiles`. The app, database and storage paths must be real paths without symbolic links. A profile kept elsewhere is refused.
 - To attach a PDF, automatic sync must be turned off in Zotero's settings, and the profile's `prefs.js` must be a real path without symbolic links. The three upload steps must find the new attachment unchanged between them, and a sync in the middle would strand it without its file. Every other change is one versioned request, as in terminal mode, and works with sync on or off.
 
 1. The agent calls `library_preview` with contract 1, the connection, the configured library and one action from [imports](imports.md) or [organization](organization.md). An edit needs the paper's key and current revision. The preview is valid for ten minutes unless the agent supplies an earlier UTC expiry. For a new article the server checks the whole library for duplicates itself. `library_inventory` shows the same matches without proposing anything.
 2. To add a PDF the agent sends `{"kind":"attach_pdf","id":"ABCD2345","revision":4}` with the actual key and revision. A file picker opens and you choose one local PDF, up to the launch size limit. The agent cannot name a file path or URL. The preview returns the file name, size and SHA-256, never the contents.
 3. The agent calls `library_apply` with the digest from the preview. A separate window shows the paper, the previous values and the new ones. Check them yourself, then choose **Request change**. Cancel if anything differs from what you asked for.
-4. Zotero asks for permission under a name that contains the six digits shown in the sheet. Choose **Allow** only for matching dialogs. One edit uses one permission. A new PDF needs three, for creating the attachment, staging the file and registering it. All three are requested before anything is created, so a denial or Zotero's limit of five prompts a minute cannot leave an attachment without its file.
+4. Zotero asks for permission under a name that contains the six digits shown in the review window. Choose **Allow** only for matching dialogs. One edit uses one permission. A new PDF needs three, for creating the attachment, staging the file and registering it. All three are requested before anything is created, so a denial or Zotero's limit of five prompts a minute cannot leave an attachment without its file.
 5. The server writes the change and reads it back, including the hash of a stored PDF. Expiry and cancellation stop a change before it is sent. Once sent, the server finishes that exact change while checking identity and versions.
 
 A restart loses previews. If the process exits or a request fails partway through a PDF upload, an attachment item without its file can remain. The server never overwrites or deletes it. Follow [interrupted work](#interrupted-work) and do not retry automatically. Zotero may keep an unused single-use key if you cancel after allowing. The server never saves or reuses one.
 
-**Missing change tools?** Check the journal folder and its permissions. With `--agent-writes`, the server also omits the change tools when the client name is missing or is `literature-scout` or `foreground`. Client names cannot authorize anything, because every other session still needs your approval for each change.
+**Missing change tools?** Check the journal folder and its permissions. With `--agent-writes`, the server also omits the change tools when the client name is missing or is `literature-scout` or `foreground`. A client name can only withhold the tools. It never authorizes a change, and you still approve each one.
 
 ## Separate terminal mode
 
-Writes stay off unless you launch the server with `--review-writes`. Replace `SERVER_ID` with your [server ID](desktop.md) and `JOURNAL` with the journal folder.
+To approve changes in a terminal instead of a dialog, launch the server with `--review-writes`. Replace `SERVER_ID` with your [server ID](desktop.md) and `JOURNAL` with the journal folder.
 
 ```sh
 node server.mjs --local-read SERVER_ID --review-writes JOURNAL
 ```
 
-The server asks for approval on its controlling terminal, not through the assistant. Start the MCP host from a terminal window you can see and type into, and keep it available during the session. A host started without a terminal cannot approve anything, and every apply is refused. The server uses `/usr/bin/python3` with `termios` to discard keystrokes typed before the prompt. Install the Command Line Tools for the system Python.
+The server asks for approval on its controlling terminal, not through the assistant. Start the MCP host from a terminal window you can see and type into, and keep it available during the session. A host started without a terminal cannot approve anything, and every apply is refused. The server uses `/usr/bin/python3` with `termios` to discard keystrokes typed before the prompt. On macOS, the Xcode Command Line Tools provide it.
 
 This session offers `library_capabilities`, `library_snapshot`, `library_inventory`, `library_preview` and `library_apply`. It cannot be combined with `--pdf-root`, so add a second server entry for reading PDFs.
 
@@ -94,6 +94,6 @@ All three actions require a controlling terminal, the signed Zotero app in `/App
 - `edit` presents a terminal menu for one article import, field repair, tag, child note, collection or membership change. It looks up the current revision by key and shows the escaped title. Review the change and press `y`, then choose **Allow** once and type the dialog digits in the terminal. The preview and apply steps above still bind the exact action, revision and expiry.
 - `check` runs the preflight checks and then calls `checkLibrary` from [`canary.mjs`](../src/canary.mjs) as a live self-test. Leave Zotero idle with automatic sync off and no other authorization requests in the past minute, then type `check` to begin. It creates a collection and an article, edits the article, adds a tag, a collection membership, a note and a generated PDF, reads the PDF back by hash and page text, then removes those test items and the collection. Seven named **Allow** prompts cover the steps. Because Zotero allows five prompts a minute, the self-test asks you to wait before the last two. Choose **Deny** to stop.
 
-The self-test uses no caller-supplied keys or files and never deletes anything that was in the library when it started. If it fails partway, test objects can remain. Stop, find the items named “Zotero MCP test”, and resolve the journal marker as described under [interrupted work](#interrupted-work) before running it again. After cleanup, it checks that no item carries the test tag and that the uploaded file is gone from the storage folder. It cannot erase copies in external backups.
+The self-test uses no caller-supplied keys or files and never deletes anything that was in the library when it started. If it fails partway, test objects can remain. Stop, find the items named “Zotero MCP test”, and resolve the journal marker as described under [interrupted work](#interrupted-work) before running it again. After cleanup, it checks that no item carries the test tag and that the uploaded file is gone from the storage folder.
 
 For automated testing without a live Zotero library, [`test/canary.test.mjs`](../test/canary.test.mjs) exercises `checkLibrary` with simulated fixtures using `npm test`.

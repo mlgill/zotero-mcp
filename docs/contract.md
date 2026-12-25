@@ -13,7 +13,7 @@ Zotero MCP stdio tools return a single content[0].text JSON string on success, i
 }
 ```
 
-In the server, `writes` is `true` when write tools are enabled.
+`writes` is `true` in a session that offers the change tools.
 
 library_snapshot({contract:1,connection:"SERVERID",library:"users/0",selector}) where selector is exactly {kind:"records",ids:["ABCD2345"]} unique 1..50 OR {kind:"collection",id:"ABCD2345"} direct top level membership OR {kind:"search",query:"text"} titleCreatorYear. Do not use a search query to select a fixed set of items for a summary or report. Keys match /^[A-Z0-9]{8}$/, and connection is a nonempty ASCII alphanumeric, hyphen or underscore string of 1..128 characters. Responds exactly
 

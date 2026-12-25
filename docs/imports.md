@@ -24,10 +24,10 @@ A write session also has the read-only `library_inventory` tool. Supply contract
 
 ## Reviewed preprints and richer records
 
-Set itemType on import_article to preprint or journalArticle. Without it the item is a journal article. Both support URL metadata (http or https without credentials, never fetched), DOI, ordered creators and abstractNote. Supply creatorType plus name for institutions or lastName and firstName for people. Preprints accept repository and archiveID in place of `publicationTitle`, `volume`, `issue` and `pages`. Repair preserves type. A matching normalized title, DOI including a DOI resolver link, or URL ignoring its fragment blocks the import until you have resolved it. No merge, external lookup or inferred publication.
+Set itemType on import_article to preprint or journalArticle. Without it the item is a journal article. Both support URL metadata (http or https without credentials, never fetched), DOI, ordered creators and abstractNote. Supply creatorType plus name for institutions or lastName and firstName for people. Preprints accept repository and archiveID in place of `publicationTitle`, `volume`, `issue` and `pages`. Repair preserves type. The server does no external lookup and never infers publication details.
 
 An edit to title, DOI or URL scans other records for matches on the changed normalized identifiers only. Formatting alone can be corrected even for an existing same-title pair. A sibling sharing the old title or a stale DOI in Extra does not block a separate correction. Review any legacy conflicts in the original record. The edit leaves Extra untouched.
 
 If changing the dedicated DOI or URL, correct a conflicting DOI resolver link in the same request. The retained and submitted values must agree. Creator roles follow the [item type schema](https://www.zotero.org/support/dev/web_api/v3/types_and_fields). The accepted roles are author, contributor, editor, reviewedAuthor and translator, which the local v3 itemTypeCreatorTypes endpoint reports for both types on Zotero 11. Submit composed Unicode (NFC) for single-line fields and abstracts. Normalize pasted metadata before requesting a preview and review the exact values.
 
-The duplicate scan has the same 128 MiB metadata budget as [search](search.md#page-and-check-coverage). Exceeding it stops the operation. A refusal is not a clear inventory.
+The duplicate scan has the same 128 MiB metadata budget as [search](search.md#page-and-check-coverage).

@@ -18,7 +18,7 @@ For example, call `library_search` with these synthetic arguments to find papers
 }
 ```
 
-Use `all` for AND or `any` for OR with 1–32 filters of up to 512 characters each. Negation applies to the individual filter. The MCP evaluates the filters locally, without creating a native saved search. Matching folds Unicode compatibility characters, case and whitespace except for direct collection keys.
+Use `all` for AND or `any` for OR with 1–32 filters of up to 512 characters each. Negation applies to the individual filter. The server evaluates the filters itself and creates no saved search in Zotero. Matching folds Unicode compatibility characters, case and whitespace except for direct collection keys.
 
 | Field | Match |
 | --- | --- |
