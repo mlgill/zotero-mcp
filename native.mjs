@@ -43,12 +43,12 @@ export async function choosePDF(maxBytes, signal) {
   }
 }
 
-export async function reviewChange({ action, plan }, code, signal) {
+export async function reviewChange({ scope, action, plan }, code, signal) {
   const header = action.kind === "attach_pdf"
     ? "Copy selected PDF • Three permissions: create attachment, stage bytes, register."
     : "One change • One Zotero permission";
   const text = JSON.stringify({ action, article: plan.before.title, collection: plan.before.collection,
     previous: plan.before.fields, change: plan.body, bytes: plan.size, sha256: plan.sha256 }, null, 2)
     .replace(/[\p{Cf}\p{Zl}\p{Zp}\u007f-\u009f]/gu, c => "\\u{" + c.codePointAt(0).toString(16) + "}");
-  return (await dialog("review", header + "\nOnly allow matching Zotero MCP " + code + " prompts.\n\n" + text, signal)) === "confirmed\n";
+  return (await dialog("review", "Library: " + scope.library + "\n" + header + "\nOnly allow matching Zotero MCP " + code + " prompts.\n\n" + text, signal)) === "confirmed\n";
 }

@@ -85,7 +85,7 @@ export function registerAttachments({
         sha256: z.string().regex(/^[0-9a-f]{64}$/),
       });
       const { records } = z
-        .strictObject({ records: z.array(entry).min(1).max(256) })
+        .strictObject({ ...(scope.library === "users/0" ? {} : { library: z.literal(scope.library) }), records: z.array(entry).min(1).max(256) })
         .parse(JSON.parse(bytes));
       approved = new Map(records.map((r) => [r.attachment, r]));
       if (approved.size !== records.length) throw Error();
@@ -94,7 +94,7 @@ export function registerAttachments({
     }
   }
   const secret = randomBytes(32);
-  const base = "users/0/items/";
+  const base = scope.library + "/items/";
   const stat = (path) => lstatSync(path, { bigint: true });
   let grant;
   try {
@@ -138,7 +138,7 @@ export function registerAttachments({
       "invalid_parent",
     );
     if (rich && paper.data.itemType === "attachment") {
-      const page = await get("users/0/items/top?itemKey=" + parent + "&start=0&limit=1");
+      const page = await get(scope.library + "/items/top?itemKey=" + parent + "&start=0&limit=1");
       requireState(
         page.total === "1" && page.value[0].key === parent && page.value[0].version === version,
         "invalid_standalone",

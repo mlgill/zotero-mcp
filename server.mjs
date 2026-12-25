@@ -8,12 +8,15 @@ import { registerGate } from "./gate.mjs";
 import { bibliographic, imports, itemKey as key, nativeTitle, registerInventory } from "./imports.mjs";
 import { organization } from "./organization.mjs";
 const [flag, connection, ...extra] = process.argv.slice(2);
+const library = extra[0] === "--library" ? extra.splice(0, 2)[1] : "users/0";
+const group = /^groups\/([1-9]\d*)$/.exec(library);
 const agent = extra.length === 6 && extra[4] === "--agent-writes" && Boolean(extra[5]);
 const papers = (extra.length === 4 || agent) && extra[3] === "--papers";
 const selected = extra.length === 6 && extra[3] === "--selection" && /^[0-9a-f]{64}$/.test(extra[5]);
 const review = extra.length === 2 && extra[0] === "--review-writes" && Boolean(extra[1]);
 if (
   flag !== "--local-read" ||
+  (library !== "users/0" && !(group && Number.isSafeInteger(Number(group[1])))) ||
   !connection ||
   !/^[A-Za-z0-9_-]{1,128}$/.test(connection) ||
   (!review &&
@@ -25,12 +28,12 @@ if (
       Number(extra[2]) > 536870912))
 ) {
   console.error(
-    "Expected --local-read SERVER_ID [--pdf-root DIR MAX_BYTES [--papers [--agent-writes JOURNAL] | --selection FILE SHA256] | --review-writes JOURNAL]",
+    "Expected --local-read SERVER_ID [--library users/0|groups/ID] [--pdf-root DIR MAX_BYTES [--papers [--agent-writes JOURNAL] | --selection FILE SHA256] | --review-writes JOURNAL]",
   );
   process.exit(1);
 }
 
-const scope = { contract: 1, provider: "zotero", connection, library: "users/0" };
+const scope = { contract: 1, provider: "zotero", connection, library };
 const selection = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("records"), ids: z.array(key).min(1).max(50) }),
   z.strictObject({ kind: z.literal("collection"), id: key }),
@@ -123,7 +126,7 @@ async function get(path, plain = false) {
 
 function verifyObject(row) {
   requireState(
-    row.library?.type === "user" &&
+    (group ? row.library?.type === "group" && row.library.id === Number(group[1]) : row.library?.type === "user") &&
       Number.isSafeInteger(row.library.id) &&
       row.library.id >= 0 &&
       key.safeParse(row.key).success &&
@@ -140,7 +143,7 @@ async function read(selector) {
   const params = new URLSearchParams({ limit: "51", start: "0" });
   const accounts = new Set();
   let collectionVersion = null;
-  let base = "users/0/";
+  let base = library + "/";
   if (selector.kind === "records") {
     requireState(new Set(selector.ids).size === selector.ids.length, "duplicate_key");
     params.set("itemKey", selector.ids.join(","));
@@ -226,7 +229,10 @@ tool(
   "library_capabilities",
   "Probe the configured local library and report contract v1 support.",
   z.strictObject({}),
-  () => ({ ...scope, operations: ["records", "collection", "search"], writes: enabled }),
+  async () => {
+    if (group) requireState((await get(library)).value.id === Number(group[1]), "invalid_identity");
+    return { ...scope, operations: ["records", "collection", "search"], writes: enabled };
+  },
 );
 tool(
   "library_snapshot",
@@ -244,7 +250,7 @@ tool(
     return { ...scope, selector, observedAt: new Date().toISOString(), complete: true, ...second.result };
   },
 );
-const ctx = { get, verifyObject, requireState, connection, maxBytes: Number(extra[2]) };
+const ctx = { items: library + "/items", collections: library + "/collections", get, verifyObject, requireState, connection, maxBytes: Number(extra[2]) };
 function offerChanges(directory, operations, native) {
   registerGate({ server, scope, directory, authorize, dispatch, operations, ctx, native });
   registerInventory({ tool, scope, ctx });

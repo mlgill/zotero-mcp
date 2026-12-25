@@ -2,12 +2,15 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 const file = process.env.TEST_LIBRARY;
-const row = (data) => ({ key: data.key, version: data.version, data, library: { type: "user", id: 0 } });
+
 let grant;
 globalThis.fetch = async (url, init) => {
   const req = new Request(url, init);
   const { pathname, searchParams } = new URL(req.url);
   const db = JSON.parse(await readFile(file, "utf8"));
+  const expected = db.group ? "/api/groups/" + db.group : "/api/users/0";
+  const library = db.group ? { type: "group", id: db.group } : { type: "user", id: 0 };
+  const row = (data) => ({ key: data.key, version: data.version, data, library: db.wrongLibrary ?? library });
   const headers = {
     "Zotero-API-Version": "3",
     "Zotero-Server-ID": "SERVERID",
@@ -24,8 +27,10 @@ globalThis.fetch = async (url, init) => {
     grant = randomUUID().replaceAll("-", "");
     return Response.json({ key: grant, remember: db.always === true }, { headers });
   }
-  const [, group, id, sub] = /^\/api\/users\/0\/(items|collections)(?:\/([^/]+))?(?:\/(children))?$/.exec(
-    pathname,
+  if (db.group && pathname === expected) return Response.json({ id: db.group }, { headers });
+  if (!pathname.startsWith(expected + "/")) throw Error("Wrong library");
+  const [, group, id, sub] = /^\/(items|collections)(?:\/([^/]+))?(?:\/(children))?$/.exec(
+    pathname.slice(expected.length),
   );
   const records = db[group];
   const item = records.find((r) => r.key === id);

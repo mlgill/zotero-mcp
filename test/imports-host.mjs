@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport, getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-export async function fixture(t, data) {
+export async function fixture(t, data, selected = "users/0") {
   const dir = await realpath(await mkdtemp(join(tmpdir(), "reviewed-")));
   const decision = join(dir, "decision"),
     library = join(dir, "library");
@@ -29,6 +29,7 @@ export async function fixture(t, data) {
         "server.mjs",
         "--local-read",
         "SERVERID",
+        ...(selected === "users/0" ? [] : ["--library", selected]),
         "--review-writes",
         dir,
       ],
@@ -37,9 +38,10 @@ export async function fixture(t, data) {
   async function call(name, fields, refuse) {
     const response = await client.callTool({
       name,
-      arguments: { contract: 1, connection: "SERVERID", library: "users/0", ...fields },
+      arguments: { contract: 1, connection: "SERVERID", library: selected, ...fields },
     });
     assert.equal(response.isError === true, refuse, JSON.stringify(response.content));
+    if (refuse && response.content[0].text.startsWith("MCP error -32602")) return;
     return JSON.parse(response.content[0].text);
   }
   const preview = (action, refuse = false) =>
@@ -50,6 +52,8 @@ export async function fixture(t, data) {
   }
   return {
     inventory: (fields) => call("library_inventory", { fields }, false),
+    call,
+    capabilities: async () => JSON.parse((await client.callTool({ name: "library_capabilities", arguments: {} })).content[0].text),
     save,
     load: async () => JSON.parse(await readFile(library, "utf8")),
     preview,

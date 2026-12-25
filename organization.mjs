@@ -2,14 +2,12 @@ import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { bibliographic, itemKey, revision, line, inventory, exact, patchPlan, readback } from "./imports.mjs";
 
-const collections = "users/0/collections";
-const items = "users/0/items";
 const fold = (s) => s.normalize("NFKC").trim().toLowerCase();
 const target = { id: itemKey, revision };
 
 // Tags, collections and child notes exist on every top-level bibliographic type.
 async function article({ id, revision }, ctx) {
-  const row = await exact(ctx, items, id);
+  const row = await exact(ctx, ctx.items, id);
   ctx.requireState(
     row.version === revision && bibliographic(row.data) && !row.data.parentItem,
     "stale_or_wrong_article",
@@ -18,7 +16,7 @@ async function article({ id, revision }, ctx) {
 }
 
 async function create({ name }, ctx) {
-  const scan = await inventory(ctx, collections, ({ data }) => {
+  const scan = await inventory(ctx, ctx.collections, ({ data }) => {
     ctx.requireState(
       typeof data.name === "string" && fold(data.name) && fold(data.name) !== fold(name),
       "ambiguous_collection",
@@ -26,8 +24,8 @@ async function create({ name }, ctx) {
   });
   return {
     method: "POST",
-    path: collections,
-    target: collections,
+    path: ctx.collections,
+    target: ctx.collections,
     version: scan.version,
     body: [{ name, parentCollection: false }],
     before: scan,
@@ -41,12 +39,12 @@ async function tag(input, ctx) {
     .max(199)
     .parse(row.data.tags);
   ctx.requireState(!tags.some((t) => fold(t.tag) === fold(input.tag)), "already_tagged");
-  return patchPlan(input, row, { tags: [...tags, { tag: input.tag }] });
+  return patchPlan(ctx, input, row, { tags: [...tags, { tag: input.tag }] });
 }
 
 async function membership(input, ctx) {
   const row = await article(input, ctx);
-  const collection = await exact(ctx, collections, input.collection);
+  const collection = await exact(ctx, ctx.collections, input.collection);
   const ids = z
     .array(itemKey)
     .max(input.operation === "add" ? 199 : 200)
@@ -63,7 +61,7 @@ async function membership(input, ctx) {
     "invalid_membership",
   );
   const next = adding ? [...ids, input.collection] : ids.filter((id) => id !== input.collection);
-  const plan = patchPlan(input, row, { collections: next });
+  const plan = patchPlan(ctx, input, row, { collections: next });
   plan.before.collection = {
     id: input.collection,
     name: collection.data.name,
@@ -94,7 +92,7 @@ function normalize(html) {
 async function note(input, ctx) {
   const row = await article(input, ctx);
   const html = encode(input.text);
-  const children = await inventory(ctx, items + "/" + input.id + "/children", ({ data }) => {
+  const children = await inventory(ctx, ctx.items + "/" + input.id + "/children", ({ data }) => {
     ctx.requireState(
       data.parentItem === input.id && ["note", "attachment"].includes(data.itemType),
       "wrong_child",
@@ -107,8 +105,8 @@ async function note(input, ctx) {
   );
   return {
     method: "POST",
-    path: items,
-    target: items,
+    path: ctx.items,
+    target: ctx.items,
     version: children.version,
     body: [{ itemType: "note", parentItem: input.id, note: html }],
     before: { ...children, account: row.account, parent: input.id, revision: row.version },
@@ -117,7 +115,7 @@ async function note(input, ctx) {
 
 async function verify(plan, key, ctx) {
   const data = await readback(plan, key, ctx);
-  if (plan.path === collections) return data.name === plan.body[0].name && data.parentCollection === false;
+  if (plan.path === ctx.collections) return data.name === plan.body[0].name && data.parentCollection === false;
   if (plan.method === "POST") {
     return (
       data.itemType === "note" &&
@@ -130,7 +128,7 @@ async function verify(plan, key, ctx) {
       tags.map((t) => [t.tag, t.type ?? 0]).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
     return isDeepStrictEqual(sorted(data.tags), sorted(plan.body.tags));
   }
-  const collection = await exact(ctx, collections, plan.before.collection.id);
+  const collection = await exact(ctx, ctx.collections, plan.before.collection.id);
   return (
     collection.account === plan.before.account &&
     collection.data.name === plan.before.collection.name &&

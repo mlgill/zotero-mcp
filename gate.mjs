@@ -51,7 +51,7 @@ function terminalMatches(prompt, expected) {
 
 function approved(review) {
   // Escape control characters, bidi overrides and non-ASCII data in the terminal.
-  const detail = JSON.stringify({ action: review.action, plan: review.plan, expiresAt: review.expiresAt }, null, 2).replace(
+  const detail = JSON.stringify({ library: review.scope.library, action: review.action, plan: review.plan, expiresAt: review.expiresAt }, null, 2).replace(
     /[^\x20-\x7e\n]/g,
     (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
   );
@@ -69,12 +69,12 @@ function validUntil(expiresAt) {
   return remaining > 0 && remaining <= 600_000;
 }
 
-function checkPlan({ path, method, version, body, target, before }) {
+function checkPlan({ path, method, version, body, target, before }, library) {
   const item = (x) => x && typeof x === "object" && !Array.isArray(x);
   const create =
     method === "POST" &&
     path === target &&
-    /^users\/0\/(items|collections)$/.test(path) &&
+    (path === library + "/items" || path === library + "/collections") &&
     Array.isArray(body) &&
     body.length === 1 &&
     item(body[0]) &&
@@ -83,7 +83,7 @@ function checkPlan({ path, method, version, body, target, before }) {
   const update =
     method === "PATCH" &&
     key.test(target) &&
-    path === "users/0/items/" + target &&
+    path === library + "/items/" + target &&
     item(body) &&
     !["itemType", "key", "version", "deleted"].some((field) => field in body);
   if ((!create && !update) || !Number.isSafeInteger(version) || version < 0 || before === undefined)
@@ -135,14 +135,14 @@ export function registerGate({ server, scope, directory, authorize, dispatch, op
   async function prepare(operation, action, file) {
     const plan = await operation.prepare(action, ctx, file);
     if (native && action.id) {
-      const { value, version } = await ctx.get("users/0/items/" + action.id);
+      const { value, version } = await ctx.get(scope.library + "/items/" + action.id);
       ctx.verifyObject(value);
       const title = nativeTitle(value.data);
       if (value.key !== action.id || value.version !== action.revision || version !== value.version || typeof title !== "string")
         throw Error("target_changed");
       plan.before.title = title;
     }
-    checkPlan(plan);
+    checkPlan(plan, scope.library);
     return plan;
   }
   server.registerTool(
@@ -204,7 +204,7 @@ export function registerGate({ server, scope, directory, authorize, dispatch, op
     "library_apply",
     {
       description:
-        native ? "Only for a user-requested change. Present the last exact preview for independent Mac approval and one-use Zotero authorization. Never approve for the user or retry automatically." :
+        native ? "Only for a user-requested change. Present the last exact preview for independent dialog approval and one-use Zotero authorization. Never approve for the user or retry automatically." :
         "Request independent terminal approval and Zotero authorization for the last preview. Never retry automatically.",
       inputSchema: z.strictObject({ ...identity, digest: z.string().regex(/^[a-f0-9]{64}$/) }),
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },

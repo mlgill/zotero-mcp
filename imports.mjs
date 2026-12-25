@@ -44,7 +44,6 @@ const metadata = z
     pages: line,
   })
   .partial();
-const items = "users/0/items";
 const hash = (value) =>
   createHash("sha256")
     .update(
@@ -126,13 +125,13 @@ function unchanged(data, body) {
     ),
   );
 }
-export function patchPlan(input, item, body) {
+export function patchPlan(ctx, input, item, body) {
   const fields = Object.fromEntries(
     Object.keys(body).map((k) => [k, Object.hasOwn(item.data, k) ? item.data[k] : null]),
   );
   return {
     method: "PATCH",
-    path: items + "/" + input.id,
+    path: ctx.items + "/" + input.id,
     target: input.id,
     version: item.version,
     body,
@@ -141,7 +140,7 @@ export function patchPlan(input, item, body) {
 }
 export async function readback(plan, key, ctx) {
   const patch = plan.method === "PATCH";
-  const item = await exact(ctx, patch ? items : plan.path, key);
+  const item = await exact(ctx, patch ? ctx.items : plan.path, key);
   ctx.requireState(
     item.version > plan.version &&
       (plan.before.account === null || item.account === plan.before.account) &&
@@ -233,7 +232,7 @@ async function candidates(fields, ctx, repairing = false) {
   const matches = [];
   const title = fields.title && titleKey(fields.title);
   ctx.requireState((repairing && !fields.title) || Boolean(title), "missing_title");
-  const scan = await inventory(ctx, items + "/top", ({ data }) => {
+  const scan = await inventory(ctx, ctx.items + "/top", ({ data }) => {
     ctx.requireState(
       typeof data.itemType === "string" && data.itemType && !data.parentItem,
       "invalid_inventory_item",
@@ -292,8 +291,8 @@ async function create({ fields, evidence, itemType }, ctx) {
   ctx.requireState(!matches.length, "possible_duplicate");
   return {
     method: "POST",
-    path: items,
-    target: items,
+    path: ctx.items,
+    target: ctx.items,
     version: scan.version,
     body: [{ itemType: type, ...fields }],
     before: { ...scan, evidence },
@@ -301,7 +300,7 @@ async function create({ fields, evidence, itemType }, ctx) {
 }
 
 async function repair(input, ctx) {
-  const row = await exact(ctx, items, input.id);
+  const row = await exact(ctx, ctx.items, input.id);
   ctx.requireState(
     bibliographic(row.data) && !row.data.parentItem && row.version === input.revision,
     "stale_or_wrong_article",
@@ -337,7 +336,7 @@ async function repair(input, ctx) {
     }
   }
   ctx.requireState(Object.keys(body).length > 0, "no_change");
-  const plan = patchPlan(input, row, body);
+  const plan = patchPlan(ctx, input, row, body);
   plan.before.evidence = input.evidence;
   plan.before.itemType = row.data.itemType;
   return plan;

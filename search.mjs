@@ -129,7 +129,7 @@ export function registerSearch({ tool, scope, get, verifyObject, requireState: c
       partial: 0,
       unavailable: 0,
     };
-    const path = "users/0/items" + (index || note ? "" : "/top");
+    const path = scope.library + "/items" + (index || note ? "" : "/top");
     const papers = [],
       notes = new Map(),
       pdfs = new Map(),
@@ -262,7 +262,7 @@ export function registerSearch({ tool, scope, get, verifyObject, requireState: c
     if (!["imported_file", "imported_url"].includes(file.linkMode)) return missing;
     let result;
     try {
-      result = await get("users/0/items/" + file.key + "/fulltext");
+      result = await get(scope.library + "/items/" + file.key + "/fulltext");
     } catch (error) {
       if (["local_http_404", "local_http_501", "response_too_large"].includes(error.message)) return missing;
       throw error;
