@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 0 190 190" width="180" height="180" role="img" aria-labelledby="title">
+<title id="title">A purple owl reading a book</title>
+<g transform="translate(26 3)">
+  <path fill="#8775c9" d="M28 131Q14 85 48 64H120Q154 85 140 131L84 153Z"/>
+  <ellipse cx="84" cy="113" rx="39" ry="36" fill="#e1d4fa"/>
+  <path d="M65 116l4 3 4-3m7 10 4 3 4-3m7-10 4 3 4-3" fill="none" stroke="#9471b7" stroke-width="3" stroke-linecap="round"/>
+  <g transform="rotate(-8 84 65)">
+    <path fill="#b29ae8" d="M22 66C22-4 146-4 146 66Q146 106 84 115Q22 106 22 66Z"/>
+    <path fill="#fff1d7" stroke="#714d95" stroke-width="4" d="M84 49C63 21 30 39 32 66Q34 93 84 109Q134 93 136 66C138 39 105 21 84 49Z"/>
+    <path fill="#faac78" d="M84 99Q76 88 76 80L84 74 92 80Q92 88 84 99Z"/>
+    <g fill="#432e60" stroke="#f8b65a" stroke-width="4">
+      <circle cx="60" cy="68" r="15"/><circle cx="108" cy="68" r="15"/>
+    </g>
+    <g fill="white"><circle cx="55" cy="63" r="4"/><circle cx="103" cy="63" r="4"/></g>
+    <path stroke="#f69a88" stroke-width="5" stroke-linecap="round" d="M46 84l7 3m62 0 7-3"/>
+    <path fill="none" stroke="#f2e3ff" stroke-width="4" stroke-linecap="round" d="M71 27l4 4m9-8v6m13-2-4 4"/>
+  </g>
+  <path d="M20 131Q56 124 84 141 112 124 148 131V162Q115 155 84 171 53 155 20 162Z" fill="#fff5da" stroke="#efad52" stroke-width="5"/>
+  <path d="M84 141v26" stroke="#df9356" stroke-width="3"/>
+  <path fill="#7551a3" d="M34 99Q5 122 39 148Q52 155 55 146Q57 130 34 99M134 99Q163 122 129 148Q116 155 113 146Q111 130 134 99"/>
+  <path fill="none" stroke="#bca6ed" stroke-width="4" stroke-linecap="round" d="M32 124q0 6 6 10m98-10q0 6-6 10"/>
+</g>
+</svg>
