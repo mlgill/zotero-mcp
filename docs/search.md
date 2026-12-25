@@ -4,7 +4,7 @@ A server launched with [`--papers`](attachments.md#current-papers) has two read-
 
 ## Search with filters
 
-For example, call `library_search` with these synthetic arguments to find papers tagged Bench that mention salt in a child note and exclude a specific year.
+For example, this `library_search` call finds papers tagged `Bench` that mention `salt` in a child note and are not from `2019`.
 
 ```json
 {
@@ -22,12 +22,12 @@ Use `all` for AND or `any` for OR with 1–32 filters of up to 512 characters ea
 
 | Field | Match |
 | --- | --- |
-| title, abstract, creator | Substring of a title, abstract or individual creator name |
-| year | First four-digit year in the date |
-| doi | Exact DOI after removing common prefixes, including DOI lines in Extra |
-| tag, collection | Exact tag or direct collection key |
-| note | Substring of child note text after stripping markup and decoding common entities |
-| text | Substring of the [existing Zotero index](https://www.zotero.org/support/dev/web_api/v3/fulltext_content) for a stored child PDF |
+| `title`, `abstract`, `creator` | Substring of a title, abstract or individual creator name |
+| `year` | First four-digit year in the date |
+| `doi` | Exact DOI after removing common prefixes, including DOI lines in Extra |
+| `tag`, `collection` | Exact tag or direct collection key |
+| `note` | Substring of child note text after stripping markup and decoding common entities |
+| `text` | Substring of the [existing Zotero index](https://www.zotero.org/support/dev/web_api/v3/fulltext_content) for a stored child PDF |
 
 A result names the paper, its revision and the conditions that matched. Positive note and text hits also identify matching children and revisions in `sources`. Different filters may match different children. An index hit is a lead. Check the original through `library_paper` and `library_pages` before citing a page. No OCR, linked-file reads, index writes or file downloads occur.
 

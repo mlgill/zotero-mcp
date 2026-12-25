@@ -8,7 +8,7 @@ Connect an AI research assistant to the Zotero library on your own computer thro
 
 ## Try it offline
 
-The server runs from a [source checkout](https://github.com/mlgill/zotero-mcp). With **Node.js 22.18 or later** and Poppler (`pdfinfo` and `pdftotext`), run these commands. Installation downloads the locked npm packages. Tests use synthetic responses and a real MCP client over standard input and output.
+The server runs from a [source checkout](https://github.com/mlgill/zotero-mcp) with **Node.js 22.18 or later** and Poppler (`pdfinfo` and `pdftotext`). After `npm ci` installs the locked packages, the test suite runs offline using synthetic responses and a real MCP client over stdio.
 
 ```sh
 npm ci --ignore-scripts
@@ -30,15 +30,15 @@ The tests run without a Zotero account or desktop app. Look for the case that re
 
 The [basic setup](docs/desktop.md) enables the first row (metadata only). Add `--papers` with your PDF folder in that guide to browse, search and read papers, or follow [Preview and apply](docs/gate.md) to check for duplicates and propose changes.
 
-Turning on Zotero's local API lets any program on your computer read your library, so keep it on this machine and never forward its port. Tool results go to the assistant you connect. If that assistant runs on a remote service, the papers and notes it reads leave your computer, so connect only one you would trust with them.
+Enabling Zotero's local API lets any program on this computer read your library, so keep it local and never forward port 23119. Tool results go to the assistant you connect, including any remote model service it uses.
 
 ## Limitations
 
-The server talks only through Zotero's local API. It does not open Zotero's database file, use the zotero.org web API, or see what is selected in the Zotero window. No MCP tool deletes items, tags or collections. The assistant handles screening, ranking and synthesis.
+Library reads and writes go through Zotero's local API, with direct reads of stored PDF files only when enabled. The server does not open Zotero's SQLite database, use the zotero.org web API, or see what is selected in the Zotero window. No MCP tool deletes items, tags or collections. The assistant handles screening, ranking and synthesis.
 
 Requires Zotero installed and running on the same computer as the MCP server. Use Zotero 10 or later. The server connects to your personal library by default. Choose a group with [the library setting](docs/desktop.md#choose-a-library).
 
-Desktop use has been tested only on macOS with a personal library. Group access has been tested only with simulated responses. Reading stored PDFs is implemented for macOS and Linux. Dialog approval, PDF uploads and the optional [foreground writer](docs/gate.md#foreground-host-modules) run only on macOS.
+Desktop use has been tested only on macOS with a personal library. Group access has been tested only with simulated responses. Reading stored PDFs is implemented for macOS and Linux. Terminal approval requires `/dev/tty` and `/usr/bin/python3`. Dialog approval, PDF uploads and the optional [foreground writer](docs/gate.md#foreground-host-modules) run only on macOS (macOS 14 or later for dialogs).
 
 ## Zotero’s own MCP server
 
@@ -46,6 +46,6 @@ Zotero has [proposed a native MCP server](https://github.com/zotero/zotero/pull/
 
 ## License and attribution
 
-The original code, documentation and artwork (`docs/workflow.svg`) in `@mlgill/zotero-mcp` are source-available under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](LICENSE) ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)). Sharing requires attribution, noncommercial use and share-alike for adaptations. The noncommercial restriction rules out [OSI open source](https://opensource.org/osd).
+The original code, documentation and artwork (`docs/workflow.svg`) in `@mlgill/zotero-mcp` are source-available under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](LICENSE) ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)).
 
-[Third-party materials](THIRD_PARTY.md) retain their own terms. The project license does not cover third-party code or documentation, trademarks, or library or research content. See the [API design references](docs/api.md). This project is independent of the Zotero team.
+[Third-party materials](THIRD_PARTY.md) retain their own licenses. See the [API design notes](docs/api.md) for Zotero Local API references. This project is independent of the Zotero team.

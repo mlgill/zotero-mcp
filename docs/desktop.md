@@ -29,7 +29,7 @@ Configure the host to launch the server as a subprocess over [MCP stdio](https:/
 
 ### Choose a library
 
-The server opens your personal library (My Library, `users/0`) by default. For a group already in Zotero, add `"--library", "groups/123"` immediately after the server ID, before any other options. Replace 123 with the numeric group ID from the group URL or the local [groups endpoint](http://127.0.0.1:23119/api/users/0/groups). Use the group ID, not the internal database ID.
+The server opens your personal library (My Library, `users/0`) by default. For a group already in Zotero, add `"--library", "groups/123"` immediately after the server ID, before any other options. Replace `123` with the group's numeric `id` field from the group URL or the local [groups endpoint](http://127.0.0.1:23119/api/users/0/groups), not Zotero's internal database ID.
 
 Each launch connects to one library. Pass the library returned by `library_capabilities` in each request. Changes to group items reach other members when Zotero syncs. Zotero enforces your editing and file permissions only when a change is sent, after you have approved it, and the server does not check them first. A change Zotero rejects at that point leaves the [journal blocked](gate.md#interrupted-work), so propose changes only in groups you can edit.
 
@@ -78,6 +78,6 @@ Each tool returns one JSON text result, or `isError: true` with a short reason. 
 - [Read PDFs and annotations](attachments.md#current-papers) page by page.
 - [Make changes](gate.md). See [article edits](imports.md) and [organization](organization.md) for what can be changed. Approve them in a [dialog](gate.md#dialog-approval) or a [terminal](gate.md#separate-terminal-mode).
 
-Review the proposed change before approving it. When Zotero asks for permission, choose **Allow**, never **Always Allow**. Always Allow creates a standing key that can write to every editable library. The server refuses to use one and stops. In a synced library, an approved change syncs like any other edit.
+When approving a change in Zotero, always choose **Allow**—never **Always Allow**. The server rejects remembered keys and stops. In a synced library, approved changes sync like any other edit.
 
 This server uses only the [local API](https://www.zotero.org/support/dev/web_api/v3/local_api). It never contacts the zotero.org [web API](https://www.zotero.org/support/dev/web_api/v3/basics), and the item versions it reports are local ones. To disconnect, remove the server from your host and untick the Zotero setting.

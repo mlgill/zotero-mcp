@@ -37,7 +37,7 @@ Add `--agent-writes JOURNAL` after `--papers` in the [current papers launch](des
 
 Before each preview and at every step of an apply, the server checks that the program answering on Zotero's port is the signed Zotero app with one open canonical database and one profile open, and that it is the same process the preview saw. Dialog approval requires the following.
 
-- macOS 14 or later, Poppler, and Swift at `/usr/bin/swift` (from Xcode or its Command Line Tools).
+- macOS 14 or later, Poppler (`pdfinfo` and `pdftotext` in `/opt/homebrew/bin` or `/usr/local/bin`), and Swift at `/usr/bin/swift` (from Xcode or its Command Line Tools).
 - The signed Zotero app at `/Applications/Zotero.app` or `~/Applications/Zotero.app`, running one open `zotero.sqlite` database and one profile from `~/Library/Application Support/Zotero/Profiles`. The app, database and storage paths must be real paths without symbolic links. A profile kept elsewhere is refused.
 - To attach a PDF, automatic sync must be turned off in Zotero's settings, and the profile's `prefs.js` must be a real path without symbolic links. The three upload steps must find the new attachment unchanged between them, and a sync in the middle would strand it without its file. Every other change is one versioned request, as in terminal mode, and works with sync on or off.
 
@@ -49,7 +49,7 @@ Before each preview and at every step of an apply, the server checks that the pr
 
 A restart loses previews. If the process exits or a request fails partway through a PDF upload, an attachment item without its file can remain. The server never overwrites or deletes it. Follow [interrupted work](#interrupted-work) and do not retry automatically. Zotero may keep an unused single-use key if you cancel after allowing. The server never saves or reuses one.
 
-**Missing change tools?** Check the journal folder and its permissions. With `--agent-writes`, the server also omits the change tools when the client name is missing or is `literature-scout` or `foreground`. A client name can only withhold the tools. It never authorizes a change, and you still approve each one.
+**Missing change tools?** Check the journal folder and its permissions. With `--agent-writes`, the server also omits the change tools when the MCP client does not report a name or uses a read-only client name excluded in [`src/server.mjs`](../src/server.mjs). A client name can only withhold the tools; it never authorizes a change.
 
 ## Separate terminal mode
 
@@ -61,7 +61,7 @@ node server.mjs --local-read SERVER_ID --review-writes JOURNAL
 
 The server asks for approval on its controlling terminal, not through the assistant. Start the MCP host from a terminal window you can see and type into, and keep it available during the session. A host started without a terminal cannot approve anything, and every apply is refused. The server uses `/usr/bin/python3` with `termios` to discard keystrokes typed before the prompt. On macOS, the Xcode Command Line Tools provide it.
 
-This session offers `library_capabilities`, `library_snapshot`, `library_inventory`, `library_preview` and `library_apply`. It cannot be combined with `--pdf-root`, so add a second server entry for reading PDFs.
+This session offers `library_capabilities`, `library_snapshot`, `library_inventory`, `library_preview` and `library_apply` (all actions except `attach_pdf`). It cannot be combined with `--pdf-root`, so add a second server entry for reading PDFs.
 
 1. The assistant calls `library_preview` with contract 1, the connection, the configured library, one `action` and an `expiresAt` time in UTC within ten minutes. It returns the plan, a review ID, the expiry and a digest. Only the most recent preview is kept.
 2. The assistant calls `library_apply` with the same contract, connection, library and digest. The terminal prints the proposed change with unusual characters escaped. Read the target, the previous values and the new ones. Type `y` and Return to continue. Return alone refuses.
@@ -86,9 +86,9 @@ The assistant has no tool for clearing the marker. If the change did not happen 
 
 ## Foreground host modules
 
-This optional host uses the personal library only. [`foreground.mjs`](../src/foreground.mjs) exports `foreground({connection,journal,reader,action})` for an embedding host that supplies an installed reader and a controlling terminal. It has no standalone command.
+This optional host uses the personal library only. [`foreground.mjs`](../foreground.mjs) exports `foreground({connection,journal,reader,action})` for an embedding host that supplies an installed reader and a controlling terminal. It has no standalone command.
 
-All three actions require a controlling terminal, the signed Zotero app in `/Applications` or `~/Applications`, one profile from `~/Library/Application Support/Zotero/Profiles`, the default `~/Zotero/zotero.sqlite` database and automatic sync turned off.
+All three actions require macOS, a controlling terminal, the signed Zotero app in `/Applications` or `~/Applications`, one profile from `~/Library/Application Support/Zotero/Profiles`, the default `~/Zotero/zotero.sqlite` database and automatic sync turned off.
 
 - `preflight` requests no authorization and changes nothing. Beyond those desktop and sync checks, it checks for `/usr/bin/python3`, Poppler's `pdfinfo` and `pdftotext` in `/opt/homebrew/bin` or `/usr/local/bin`, and the supplied reader answering for the same server ID.
 - `edit` presents a terminal menu for one article import, field repair, tag, child note, collection or membership change. It looks up the current revision by key and shows the escaped title. Review the change and press `y`, then choose **Allow** once and type the dialog digits in the terminal. The preview and apply steps above still bind the exact action, revision and expiry.
