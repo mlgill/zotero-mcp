@@ -1,6 +1,6 @@
 # Third-party notices
 
-The [project license](LICENSE) (CC BY-NC-SA 4.0) applies only to the [project's original code, documentation and artwork](README.md#license-and-attribution). It does not change the terms or attribution of any third-party work.
+The [project license](LICENSE) (Apache License 2.0 subject to the Commons Clause v1.0) applies only to the [project's original code, documentation and artwork](README.md#license-and-attribution). It does not change the terms or attribution of any third-party work.
 
 This independent MCP server communicates with the desktop application over the [Zotero Local API](https://www.zotero.org/support/dev/web_api/v3/local_api). Install the application separately. [Zotero’s source](https://github.com/zotero/zotero/blob/9007b363d8f61e855a8b455442c39ac133188fb9/COPYING) is distributed under AGPLv3. [Zotero](https://www.zotero.org/support/terms/trademark) is a registered trademark of the Corporation for Digital Scholarship. This project has no affiliation with or endorsement from that organization.
 

@@ -59,6 +59,6 @@ Zotero has [proposed a native MCP server](https://github.com/zotero/zotero/pull/
 
 ## License and attribution
 
-The original code, documentation and artwork (`docs/workflow.svg`) in `@mlgill/zotero-mcp` are source-available under [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](LICENSE) ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)).
+The original code, documentation and artwork (`docs/workflow.svg`) in `@mlgill/zotero-mcp` are source-available under the [Apache License 2.0 subject to the Commons Clause v1.0](LICENSE).
 
 [Third-party materials](THIRD_PARTY.md) retain their own licenses. See the [API design notes](docs/api.md) for Zotero Local API references. This project is independent of the Zotero team.
